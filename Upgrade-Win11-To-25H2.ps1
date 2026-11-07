@@ -107,11 +107,13 @@ function Test-ExecutionPolicy {
 function Get-OSArchitecture {
     try {
         $osArch = (Get-WmiObject Win32_OperatingSystem).OSArchitecture
-        if ($osArch -like "*64-bit*") {
-            return "AMD64"
-        }
-        elseif ($osArch -like "*ARM*") {
+        # ARM must be tested before "64-bit": ARM64 hosts such as the Snapdragon X report
+        # "ARM 64-bit Processor", which contains both markers and used to be classified as AMD64.
+        if ($osArch -like "*ARM*") {
             return "ARM64"
+        }
+        elseif ($osArch -like "*64-bit*") {
+            return "AMD64"
         }
         else {
             return $env:PROCESSOR_ARCHITECTURE
